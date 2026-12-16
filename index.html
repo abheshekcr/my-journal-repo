@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0b0f1a" />
+<meta name="theme-color" content="#242321" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="SolveJournal" />
@@ -13,23 +13,23 @@
 <title>Solve Journal</title>
 <style>
   :root {
-    --bg: #0b0f1a;
-    --surface: #131a2b;
-    --surface-2: #192238;
-    --line: rgba(255, 255, 255, 0.09);
-    --line-strong: rgba(255, 255, 255, 0.17);
-    --text: #f3f6fc;
-    --text-2: #b9c4da;
-    --muted: #7c8ba8;
-    --tab-problem: #f43f5e;
-    --tab-problem-soft: rgba(244, 63, 94, 0.14);
-    --tab-put: #f59e0b;
-    --tab-put-soft: rgba(245, 158, 11, 0.14);
-    --tab-solve: #10b981;
-    --tab-solve-soft: rgba(16, 185, 129, 0.14);
-    --tab-my: #38bdf8;
-    --tab-my-soft: rgba(56, 189, 248, 0.14);
-    --accent: #6366f1;
+    --bg: #242321;
+    --surface: #2d2b28;
+    --surface-2: #36332f;
+    --line: rgba(234, 229, 220, 0.11);
+    --line-strong: rgba(234, 229, 220, 0.22);
+    --text: #eae5dc;
+    --text-2: #cbc3b6;
+    --muted: #989084;
+    --tab-problem: #e28b79;
+    --tab-problem-soft: rgba(226, 139, 121, 0.15);
+    --tab-put: #dfc07b;
+    --tab-put-soft: rgba(223, 192, 123, 0.15);
+    --tab-solve: #8ec49e;
+    --tab-solve-soft: rgba(142, 196, 158, 0.15);
+    --tab-my: #94b8d0;
+    --tab-my-soft: rgba(148, 184, 208, 0.15);
+    --accent: #d8cbb8;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -39,7 +39,9 @@
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    background:
+      radial-gradient(circle at 50% 0%, rgba(234, 229, 220, 0.045), transparent 60%),
+      var(--bg);
     color: var(--text);
     line-height: 1.5;
     min-height: 100vh;
@@ -52,11 +54,11 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(11, 15, 26, 0.92);
+    background: rgba(36, 35, 33, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
-    padding: 12px 16px;
+    padding: 11px 16px;
   }
 
   .topbar-inner {
@@ -68,6 +70,32 @@
     gap: 10px;
   }
 
+  .brand-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: inherit;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+
   .brand-title {
     display: flex;
     flex-direction: column;
@@ -75,7 +103,7 @@
 
   .brand-title h1 {
     margin: 0;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -109,10 +137,129 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #64748b;
+    background: #7c756b;
   }
 
-  .pill-btn.online .dot { background: var(--tab-solve); box-shadow: 0 0 8px var(--tab-solve); }
+  .pill-btn.online .dot { background: var(--tab-solve); box-shadow: 0 0 8px rgba(142, 196, 158, 0.7); }
+
+  /* First Screen (3-Step Theme) */
+  .home-stage {
+    max-width: 520px;
+    margin: 12px auto 0;
+    padding: 20px 18px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .step-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 16px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  }
+
+  .step-card:hover, .step-card:active {
+    background: rgba(234, 229, 220, 0.045);
+    border-color: var(--line);
+  }
+
+  .step-card:active { transform: scale(0.99); }
+
+  .step-icon {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+
+  .step-icon svg {
+    width: 62px;
+    height: 62px;
+    stroke: var(--text);
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .step-copy {
+    flex: 1;
+  }
+
+  .step-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .step-text {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.28;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .step-sub-cnt {
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .flow-arrow {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+    color: var(--text-2);
+    opacity: 0.85;
+  }
+
+  .flow-arrow svg {
+    width: 28px;
+    height: 54px;
+    stroke: var(--text);
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .home-footer-actions {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ghost-pill {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
 
   /* Main Container */
   .main {
@@ -159,10 +306,11 @@
     flex-shrink: 0;
   }
 
-  body[data-tab="problem"] .btn-primary { background: var(--tab-problem); color: #fff; }
-  body[data-tab="put_together"] .btn-primary { background: var(--tab-put); color: #161105; }
-  body[data-tab="efficient_solve"] .btn-primary { background: var(--tab-solve); color: #041d14; }
-  body[data-tab="my_needs"] .btn-primary { background: var(--tab-my); color: #061826; }
+  body[data-tab="problem"] .btn-primary { background: var(--tab-problem); color: #1b1210; }
+  body[data-tab="put_together"] .btn-primary { background: var(--tab-put); color: #1c180f; }
+  body[data-tab="efficient_solve"] .btn-primary { background: var(--tab-solve); color: #101b14; }
+  body[data-tab="my_needs"] .btn-primary { background: var(--tab-my); color: #101920; }
+  body[data-view="home"] .btn-primary { background: var(--text); color: #242321; }
 
   /* Controls */
   .controls {
@@ -264,9 +412,9 @@
     border: 1px solid var(--line);
   }
 
-  .status-chip.Open { color: #fda4af; background: var(--tab-problem-soft); border-color: rgba(244, 63, 94, 0.3); }
-  .status-chip.Working { color: #fcd34d; background: var(--tab-put-soft); border-color: rgba(245, 158, 11, 0.3); }
-  .status-chip.Solved { color: #6ee7b7; background: var(--tab-solve-soft); border-color: rgba(16, 185, 129, 0.3); }
+  .status-chip.Open { color: #f0b1a4; background: var(--tab-problem-soft); border-color: rgba(226, 139, 121, 0.35); }
+  .status-chip.Working { color: #ebd29b; background: var(--tab-put-soft); border-color: rgba(223, 192, 123, 0.35); }
+  .status-chip.Solved { color: #b1dbc0; background: var(--tab-solve-soft); border-color: rgba(142, 196, 158, 0.35); }
 
   .card-meta {
     display: flex;
@@ -279,9 +427,9 @@
   }
 
   .link-chip {
-    background: rgba(99, 102, 241, 0.15);
-    color: #c7d2fe;
-    border: 1px solid rgba(99, 102, 241, 0.3);
+    background: rgba(234, 229, 220, 0.08);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
     border-radius: 6px;
     padding: 2px 7px;
     font-size: 11.5px;
@@ -298,7 +446,7 @@
 
   /* Interactive Steps Checklist on Cards */
   .steps-box {
-    background: rgba(11, 15, 26, 0.55);
+    background: rgba(26, 25, 23, 0.65);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 9px 10px;
@@ -393,7 +541,7 @@
     right: 0;
     bottom: 0;
     z-index: 40;
-    background: rgba(13, 18, 31, 0.96);
+    background: rgba(33, 32, 29, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--line-strong);
@@ -444,17 +592,17 @@
     opacity: 0.75;
   }
 
-  .tab-btn[data-tab="problem"].active { background: var(--tab-problem-soft); color: #fda4af; }
-  .tab-btn[data-tab="put_together"].active { background: var(--tab-put-soft); color: #fcd34d; }
-  .tab-btn[data-tab="efficient_solve"].active { background: var(--tab-solve-soft); color: #6ee7b7; }
-  .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); color: #7dd3fc; }
+  .tab-btn[data-tab="problem"].active { background: var(--tab-problem-soft); color: #f0b1a4; }
+  .tab-btn[data-tab="put_together"].active { background: var(--tab-put-soft); color: #ebd29b; }
+  .tab-btn[data-tab="efficient_solve"].active { background: var(--tab-solve-soft); color: #b1dbc0; }
+  .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); color: #b6d3e6; }
 
   /* Modal Sheet */
   .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(5, 8, 16, 0.8);
+    background: rgba(20, 19, 17, 0.82);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -563,14 +711,23 @@
   .hidden { display: none !important; }
 </style>
 </head>
-<body data-tab="problem">
+<body data-tab="problem" data-view="home">
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand-title">
-      <h1>Solve Journal</h1>
-      <span class="brand-sub">Around Me → World Research → Action Steps · My Needs</span>
-    </div>
+    <button type="button" class="brand-btn" id="homeBtn" title="Show 3-Step Home Theme">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6" />
+          <path d="M10 21h4" />
+          <path d="M12 3a6 6 0 0 0-4 10.5c.7.6 1.2 1.5 1.3 2.5h5.4c.1-1 .6-1.9 1.3-2.5A6 6 0 0 0 12 3z" />
+        </svg>
+      </span>
+      <div class="brand-title">
+        <h1>Solve Journal</h1>
+        <span class="brand-sub">Tap logo for 3-Step Home</span>
+      </div>
+    </button>
     <div class="top-actions">
       <button type="button" class="pill-btn hidden" id="installBtn">Install App</button>
       <button type="button" class="pill-btn" id="syncMenuBtn" title="Install, Sync & Backup">
@@ -581,7 +738,82 @@
   </div>
 </header>
 
-<main class="main">
+<!-- FIRST SCREEN: 3-Step Core Theme -->
+<section class="home-stage" id="homeView" aria-label="3-Step Solve Philosophy">
+  <button type="button" class="step-card" data-jump-tab="problem">
+    <div class="step-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" stroke-width="2.2">
+        <line x1="32" y1="6" x2="32" y2="11" />
+        <line x1="15" y1="13" x2="19" y2="17" />
+        <line x1="49" y1="13" x2="45" y2="17" />
+        <line x1="9" y1="29" x2="14" y2="29" />
+        <line x1="55" y1="29" x2="50" y2="29" />
+        <path d="M24 44c-1-4-7-8-7-16a15 15 0 1 1 30 0c0 8-6 12-7 16z" />
+        <path d="M25 49h14M26 53h12M28 57h8" />
+        <path d="M26 27c2-5 10-5 11 0s-9 6-11 1c-1-4 7-8 10-2" stroke-width="1.8" />
+      </svg>
+    </div>
+    <div class="step-copy">
+      <span class="step-kicker">Step 1</span>
+      <p class="step-text">Lot of problems / needs</p>
+      <div class="step-sub-cnt" id="home-cnt-problem">Tap to view &amp; log problems around me →</div>
+    </div>
+  </button>
+
+  <div class="flow-arrow" aria-hidden="true">
+    <svg viewBox="0 0 32 56" stroke-width="2.1">
+      <path d="M16 4 C15 20, 17 34, 16 50" />
+      <path d="M9 42 L16 52 L23 42" />
+    </svg>
+  </div>
+
+  <button type="button" class="step-card" data-jump-tab="put_together">
+    <div class="step-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" stroke-width="2.2">
+        <path d="M12 22h11a4 4 0 1 1 8 0h4v10a4 4 0 1 1 0 8v10H12V22z" />
+        <path d="M23 36v14M12 36h11a4 4 0 1 1 8 0h4" />
+        <path d="M40 12h14v14h-5a3.5 3.5 0 1 0 0 7h5v7H40V29a3.5 3.5 0 1 1 0-7V12z" transform="rotate(14 47 26)" />
+      </svg>
+    </div>
+    <div class="step-copy">
+      <span class="step-kicker">Step 2</span>
+      <p class="step-text">Use stuff around you, put it together to solve that problem</p>
+      <div class="step-sub-cnt" id="home-cnt-put_together">Tap to view &amp; log global research →</div>
+    </div>
+  </button>
+
+  <div class="flow-arrow" aria-hidden="true">
+    <svg viewBox="0 0 32 56" stroke-width="2.1">
+      <path d="M16 4 C17 20, 15 34, 16 50" />
+      <path d="M9 42 L16 52 L23 42" />
+    </svg>
+  </div>
+
+  <button type="button" class="step-card" data-jump-tab="efficient_solve">
+    <div class="step-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" stroke-width="2.2">
+        <polygon points="20,16 44,16 52,26 32,46 12,26" />
+        <line x1="12" y1="26" x2="52" y2="26" />
+        <polyline points="20,16 25,26 32,46 39,26 44,16" />
+        <path d="M12 10l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" stroke-width="1.6" />
+        <path d="M51 9l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" stroke-width="1.6" />
+        <path d="M25 49l7 7 18-16" stroke-width="2.6" />
+      </svg>
+    </div>
+    <div class="step-copy">
+      <span class="step-kicker">Step 3</span>
+      <p class="step-text">Solve it in a very efficient, high quality manner</p>
+      <div class="step-sub-cnt" id="home-cnt-efficient_solve">Tap to view &amp; check off action steps →</div>
+    </div>
+  </button>
+
+  <div class="home-footer-actions">
+    <button type="button" class="ghost-pill" data-jump-tab="my_needs" id="homeMyNeedsBtn">My Problems / Needs (0)</button>
+    <button type="button" class="ghost-pill" id="homeQuickLogBtn">+ Quick Log Entry</button>
+  </div>
+</section>
+
+<main class="main hidden" id="journalMain">
   <section class="tab-banner">
     <div>
       <h2 id="bannerTitle">1. Problems Around Me</h2>
@@ -785,6 +1017,7 @@
   };
 
   let currentTab = "problem";
+  let currentView = "home";
   let entries = [];
   let draftSteps = [];
   let linkedFilterId = "";
@@ -1046,6 +1279,18 @@
       const el = document.getElementById("cnt-" + t);
       if (el) el.textContent = String(cnt);
     });
+    const pCnt = active.filter((e) => e.tab === "problem").length;
+    const wCnt = active.filter((e) => e.tab === "put_together").length;
+    const sCnt = active.filter((e) => e.tab === "efficient_solve").length;
+    const mCnt = active.filter((e) => e.tab === "my_needs").length;
+    const hp = document.getElementById("home-cnt-problem");
+    const hw = document.getElementById("home-cnt-put_together");
+    const hs = document.getElementById("home-cnt-efficient_solve");
+    const hm = document.getElementById("homeMyNeedsBtn");
+    if (hp) hp.textContent = pCnt + (pCnt === 1 ? " problem logged →" : " problems logged →");
+    if (hw) hw.textContent = wCnt + (wCnt === 1 ? " research note →" : " research notes →");
+    if (hs) hs.textContent = sCnt + (sCnt === 1 ? " action plan →" : " action plans →");
+    if (hm) hm.textContent = "My Problems / Needs (" + mCnt + ")";
   }
 
   function getProblemTitle(pid) {
@@ -1083,6 +1328,19 @@
 
   function render() {
     document.body.setAttribute("data-tab", currentTab);
+    document.body.setAttribute("data-view", currentView);
+    const homeEl = document.getElementById("homeView");
+    const mainEl = document.getElementById("journalMain");
+    if (currentView === "home") {
+      homeEl.classList.remove("hidden");
+      mainEl.classList.add("hidden");
+      document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+      updateTabCounts();
+      return;
+    }
+    homeEl.classList.add("hidden");
+    mainEl.classList.remove("hidden");
+
     const meta = TAB_META[currentTab];
     document.getElementById("bannerTitle").textContent = meta.title;
     document.getElementById("bannerDesc").textContent = meta.desc;
@@ -1282,6 +1540,7 @@
     else entries.unshift(item);
 
     currentTab = tab;
+    currentView = "tab";
     saveLocal(entries);
     closeEntryModal();
     render();
@@ -1392,9 +1651,31 @@
   }
 
   // Event wiring
+  document.getElementById("homeBtn").addEventListener("click", () => {
+    currentView = "home";
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.querySelectorAll("[data-jump-tab]").forEach((el) => {
+    el.addEventListener("click", () => {
+      currentTab = el.getAttribute("data-jump-tab");
+      currentView = "tab";
+      render();
+      window.scrollTo({ top: 0 });
+    });
+  });
+
+  document.getElementById("homeQuickLogBtn").addEventListener("click", () => {
+    currentView = "tab";
+    render();
+    openEntryModal({ tab: currentTab });
+  });
+
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentTab = btn.getAttribute("data-tab");
+      currentView = "tab";
       render();
     });
   });
