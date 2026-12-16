@@ -1,7 +1,7 @@
 {
-  "name": "3-Tab Solve Journal",
+  "name": "Solve Journal",
   "short_name": "SolveJournal",
-  "description": "Problem/Need, How Things Were Put Together, and High-Efficiency High-Quality Solve Journal",
+  "description": "Problems Around Me, Best Solved Globally, Action Steps, and My Needs",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

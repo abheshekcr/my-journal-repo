@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
 <link rel="icon" type="image/png" href="./icon-192.png" />
-<title>3-Tab Solve Journal</title>
+<title>Solve Journal</title>
 <style>
   :root {
     --bg: #0b0f1a;
@@ -27,6 +27,8 @@
     --tab-put-soft: rgba(245, 158, 11, 0.14);
     --tab-solve: #10b981;
     --tab-solve-soft: rgba(16, 185, 129, 0.14);
+    --tab-my: #38bdf8;
+    --tab-my-soft: rgba(56, 189, 248, 0.14);
     --accent: #6366f1;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -42,7 +44,7 @@
     line-height: 1.5;
     min-height: 100vh;
     padding-top: var(--safe-top);
-    padding-bottom: calc(84px + var(--safe-bottom));
+    padding-bottom: calc(86px + var(--safe-bottom));
   }
 
   /* Header */
@@ -50,7 +52,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(11, 15, 26, 0.9);
+    background: rgba(11, 15, 26, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
@@ -58,7 +60,7 @@
   }
 
   .topbar-inner {
-    max-width: 820px;
+    max-width: 860px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -79,7 +81,7 @@
   }
 
   .brand-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--muted);
   }
 
@@ -114,12 +116,12 @@
 
   /* Main Container */
   .main {
-    max-width: 820px;
+    max-width: 860px;
     margin: 0 auto;
     padding: 14px 14px 24px;
   }
 
-  /* Tab Hero Banner */
+  /* Tab Banner */
   .tab-banner {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -160,6 +162,7 @@
   body[data-tab="problem"] .btn-primary { background: var(--tab-problem); color: #fff; }
   body[data-tab="put_together"] .btn-primary { background: var(--tab-put); color: #161105; }
   body[data-tab="efficient_solve"] .btn-primary { background: var(--tab-solve); color: #041d14; }
+  body[data-tab="my_needs"] .btn-primary { background: var(--tab-my); color: #061826; }
 
   /* Controls */
   .controls {
@@ -192,7 +195,6 @@
     outline: none;
   }
 
-  /* Linked problem filter chip */
   .active-filter-bar {
     display: flex;
     align-items: center;
@@ -216,7 +218,7 @@
     cursor: pointer;
   }
 
-  /* Journal Cards */
+  /* Cards */
   .feed {
     display: flex;
     flex-direction: column;
@@ -234,6 +236,7 @@
   .card[data-tab="problem"] { border-left-color: var(--tab-problem); }
   .card[data-tab="put_together"] { border-left-color: var(--tab-put); }
   .card[data-tab="efficient_solve"] { border-left-color: var(--tab-solve); }
+  .card[data-tab="my_needs"] { border-left-color: var(--tab-my); }
 
   .card-top {
     display: flex;
@@ -293,6 +296,66 @@
     margin-bottom: 10px;
   }
 
+  /* Interactive Steps Checklist on Cards */
+  .steps-box {
+    background: rgba(11, 15, 26, 0.55);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+  }
+
+  .steps-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+
+  .steps-prog {
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .steps-prog > div {
+    height: 100%;
+    background: var(--tab-solve);
+    transition: width 0.2s ease;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .step-item:hover { background: rgba(255, 255, 255, 0.03); }
+
+  .step-item input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--tab-solve);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .step-item.done span {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
   .card-actions {
     display: flex;
     flex-wrap: wrap;
@@ -323,7 +386,7 @@
     font-size: 13.5px;
   }
 
-  /* Bottom 3-Tab Navigation (Strictly 3 Tabs) */
+  /* Bottom 4-Tab Navigation */
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -334,15 +397,15 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--line-strong);
-    padding: 6px 8px calc(6px + var(--safe-bottom));
+    padding: 6px 6px calc(6px + var(--safe-bottom));
   }
 
   .bottom-nav-inner {
-    max-width: 820px;
+    max-width: 860px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
   }
 
   .tab-btn {
@@ -350,7 +413,7 @@
     background: transparent;
     color: var(--muted);
     border-radius: 11px;
-    padding: 8px 6px;
+    padding: 7px 4px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -362,48 +425,40 @@
   }
 
   .tab-btn .tab-num {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     opacity: 0.8;
   }
 
   .tab-btn .tab-lbl {
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
   }
 
   .tab-btn .tab-cnt {
-    font-size: 10.5px;
+    font-size: 10px;
     opacity: 0.75;
   }
 
-  .tab-btn[data-tab="problem"].active {
-    background: var(--tab-problem-soft);
-    color: #fda4af;
-  }
-  .tab-btn[data-tab="put_together"].active {
-    background: var(--tab-put-soft);
-    color: #fcd34d;
-  }
-  .tab-btn[data-tab="efficient_solve"].active {
-    background: var(--tab-solve-soft);
-    color: #6ee7b7;
-  }
+  .tab-btn[data-tab="problem"].active { background: var(--tab-problem-soft); color: #fda4af; }
+  .tab-btn[data-tab="put_together"].active { background: var(--tab-put-soft); color: #fcd34d; }
+  .tab-btn[data-tab="efficient_solve"].active { background: var(--tab-solve-soft); color: #6ee7b7; }
+  .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); color: #7dd3fc; }
 
   /* Modal Sheet */
   .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(5, 8, 16, 0.78);
+    background: rgba(5, 8, 16, 0.8);
     display: none;
     align-items: flex-end;
     justify-content: center;
-    padding: 12px;
+    padding: 10px;
   }
 
   .modal-backdrop.open { display: flex; }
@@ -414,8 +469,8 @@
 
   .modal {
     width: 100%;
-    max-width: 560px;
-    max-height: 90vh;
+    max-width: 580px;
+    max-height: 92vh;
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--line-strong);
@@ -453,7 +508,33 @@
     outline: none;
   }
 
-  .field textarea { min-height: 125px; resize: vertical; }
+  .field textarea { min-height: 95px; resize: vertical; }
+
+  .step-editor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .step-edit-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-edit-row input[type="text"] {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 13.5px;
+  }
+
+  .step-add-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .step-add-row input { flex: 1; }
 
   .row-2 {
     display: grid;
@@ -487,14 +568,14 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand-title">
-      <h1>3-Tab Solve Journal</h1>
-      <span class="brand-sub" id="subtitleText">Problem -> Put Together -> Efficient Solve</span>
+      <h1>Solve Journal</h1>
+      <span class="brand-sub">Around Me → World Research → Action Steps · My Needs</span>
     </div>
     <div class="top-actions">
       <button type="button" class="pill-btn hidden" id="installBtn">Install App</button>
-      <button type="button" class="pill-btn" id="syncMenuBtn" title="Sync, Install & Backup">
+      <button type="button" class="pill-btn" id="syncMenuBtn" title="Install, Sync & Backup">
         <span class="dot"></span>
-        <span id="syncLabel">Offline Ready</span>
+        <span id="syncLabel">Offline</span>
       </button>
     </div>
   </div>
@@ -503,14 +584,14 @@
 <main class="main">
   <section class="tab-banner">
     <div>
-      <h2 id="bannerTitle">1. Problem / Need</h2>
-      <p id="bannerDesc">Capture real problems or needs worth solving.</p>
+      <h2 id="bannerTitle">1. Problems Around Me</h2>
+      <p id="bannerDesc">Collate real problems or needs you observe around you.</p>
     </div>
     <button type="button" class="btn-primary" id="newEntryBtn">+ Log Entry</button>
   </section>
 
   <section class="controls">
-    <input type="search" class="search-input" id="searchInput" placeholder="Search journal entries or tags..." />
+    <input type="search" class="search-input" id="searchInput" placeholder="Search entries, steps, or tags..." />
     <select class="filter-select" id="statusFilter">
       <option value="ALL">All Status</option>
       <option value="Open">Open</option>
@@ -527,23 +608,28 @@
   <section class="feed" id="feed"></section>
 </main>
 
-<!-- Strictly 3 Tabs Only -->
-<nav class="bottom-nav" aria-label="3-Tab Navigation">
+<!-- 4 Bottom Tabs -->
+<nav class="bottom-nav" aria-label="Journal Navigation">
   <div class="bottom-nav-inner">
     <button type="button" class="tab-btn active" data-tab="problem">
       <span class="tab-num">Tab 1</span>
-      <span class="tab-lbl">Problem / Need</span>
-      <span class="tab-cnt" id="cnt-problem">0 entries</span>
+      <span class="tab-lbl">Around Me</span>
+      <span class="tab-cnt" id="cnt-problem">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="put_together">
       <span class="tab-num">Tab 2</span>
-      <span class="tab-lbl">Put Together</span>
-      <span class="tab-cnt" id="cnt-put_together">0 entries</span>
+      <span class="tab-lbl">World Research</span>
+      <span class="tab-cnt" id="cnt-put_together">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="efficient_solve">
       <span class="tab-num">Tab 3</span>
-      <span class="tab-lbl">Efficient Solve</span>
-      <span class="tab-cnt" id="cnt-efficient_solve">0 entries</span>
+      <span class="tab-lbl">Action Steps</span>
+      <span class="tab-cnt" id="cnt-efficient_solve">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="my_needs">
+      <span class="tab-num">Tab 4</span>
+      <span class="tab-lbl">My Needs</span>
+      <span class="tab-cnt" id="cnt-my_needs">0</span>
     </button>
   </div>
 </nav>
@@ -561,9 +647,10 @@
         <div class="field">
           <label for="fTab">Tab</label>
           <select id="fTab">
-            <option value="problem">1. Problem / Need</option>
-            <option value="put_together">2. Put Together</option>
-            <option value="efficient_solve">3. Efficient Solve</option>
+            <option value="problem">1. Around Me (Problem/Need)</option>
+            <option value="put_together">2. World Research (Best Solved)</option>
+            <option value="efficient_solve">3. Action Steps (What I Should Do)</option>
+            <option value="my_needs">4. My Problems / Needs</option>
           </select>
         </div>
         <div class="field">
@@ -585,8 +672,17 @@
       </div>
 
       <div class="field">
-        <label for="fBody" id="fBodyLabel">Journal Notes</label>
-        <textarea id="fBody" placeholder="Write clear details, breakdown, steps, or quality notes..."></textarea>
+        <label for="fBody" id="fBodyLabel">Notes</label>
+        <textarea id="fBody" placeholder="Write details..."></textarea>
+      </div>
+
+      <div class="field" id="stepsEditorField">
+        <label>List of Steps to Do (checkable checklist)</label>
+        <div class="step-editor-list" id="stepEditorList"></div>
+        <div class="step-add-row">
+          <input type="text" id="newStepInput" placeholder="Add a concrete step..." />
+          <button type="button" class="mini-btn" id="addStepBtn">+ Add Step</button>
+        </div>
       </div>
 
       <div class="row-2">
@@ -600,7 +696,7 @@
         </div>
         <div class="field">
           <label for="fTags">Tags (optional)</label>
-          <input type="text" id="fTags" placeholder="e.g. mobile, infra, daily" />
+          <input type="text" id="fTags" placeholder="e.g. health, infra, daily" />
         </div>
       </div>
 
@@ -616,16 +712,16 @@
 <div class="modal-backdrop" id="syncModal">
   <div class="modal">
     <div class="modal-hdr">
-      <h3>Phone Install, Sync &amp; Backup</h3>
+      <h3>Install, Sync &amp; Backup</h3>
       <button type="button" class="mini-btn" id="closeSyncBtn">Close</button>
     </div>
-    <div class="info-box" id="serverInfoBox">Checking connection to local journal server...</div>
+    <div class="info-box" id="serverInfoBox">Checking connection...</div>
     <div class="info-box">
       <strong>Install on Mobile Phone:</strong><br/>
-      1. Connect your phone to the same Wi-Fi and open the <strong>Phone URL</strong> above.<br/>
-      2. <strong>Android Chrome:</strong> Menu (⋮) → <em>Add to Home screen</em> / <em>Install app</em>.<br/>
+      1. Open the app URL in Chrome (Android) or Safari (iPhone).<br/>
+      2. <strong>Android Chrome:</strong> Menu (⋮) → <em>Install app</em> / <em>Add to Home screen</em>.<br/>
       3. <strong>iPhone Safari:</strong> Share (↑) → <em>Add to Home Screen</em>.<br/>
-      Entries save locally on your phone offline and sync automatically whenever your PC server is running.
+      Entries &amp; checked steps save permanently on your phone even offline.
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:8px;">
       <button type="button" class="mini-btn" id="syncNowBtn">Sync Now</button>
@@ -644,27 +740,34 @@
   const STORAGE_KEY = "solve_journal_entries_v1";
   const TAB_META = {
     problem: {
-      title: "1. Problem / Need",
-      desc: "Log real problems or needs worth solving.",
-      bodyLabel: "What is the problem or need? Why does it matter?",
-      placeholder: "Describe the pain point, who faces it, frequency, and impact..."
+      title: "1. Problems Around Me",
+      desc: "Collate problems or needs you observe around you.",
+      bodyLabel: "Problem / Need Context",
+      placeholder: "Who faces this? Where do you see it? Why does it matter?"
     },
     put_together: {
-      title: "2. How Things Were Put Together",
-      desc: "Log how existing systems or solutions were put together to solve this.",
-      bodyLabel: "Components, architecture, workflow & what works or breaks",
-      placeholder: "Break down how current solutions combine tools, steps, incentives, or tech..."
+      title: "2. Best Solved Around the World",
+      desc: "Research how this problem is best solved globally & how things are put together.",
+      bodyLabel: "Global Benchmark, Mechanisms & How It Is Put Together",
+      placeholder: "Which countries/products solve this best? How do they combine tech, ops, and design?"
     },
     efficient_solve: {
-      title: "3. Solve Efficiently (High Quality)",
-      desc: "Log how to solve this in the most efficient, high-quality manner.",
-      bodyLabel: "High-efficiency design, execution steps & quality bar",
-      placeholder: "Outline the cleanest first-principles solution, bottlenecks removed, and exact steps..."
+      title: "3. Steps I Should Do",
+      desc: "Actionable step-by-step plan to solve this efficiently in high quality.",
+      bodyLabel: "High-Quality Approach & Notes (optional)",
+      placeholder: "Key principle, quality standard, or bottleneck to eliminate..."
+    },
+    my_needs: {
+      title: "4. My Problems / Needs",
+      desc: "Dedicated personal space for problems and needs you face yourself.",
+      bodyLabel: "What do I need or want to fix for myself?",
+      placeholder: "Describe your own problem/need, constraints, and what solved looks like..."
     }
   };
 
   let currentTab = "problem";
   let entries = [];
+  let draftSteps = [];
   let linkedFilterId = "";
   let deferredInstallPrompt = null;
 
@@ -689,11 +792,27 @@
     return "e_" + Date.now() + "_" + Math.random().toString(16).slice(2, 10);
   }
 
+  function normalizeSteps(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((s) => {
+        if (s && typeof s === "object") {
+          const t = String(s.text || "").trim();
+          return t ? { text: t, done: Boolean(s.done) } : null;
+        }
+        const t = String(s || "").trim();
+        return t ? { text: t, done: false } : null;
+      })
+      .filter(Boolean);
+  }
+
   function loadLocal() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed)
+        ? parsed.map((e) => Object.assign({}, e, { steps: normalizeSteps(e.steps) }))
+        : [];
     } catch (_) {
       return [];
     }
@@ -738,7 +857,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       if (Array.isArray(data.entries)) {
-        entries = data.entries;
+        entries = data.entries.map((e) => Object.assign({}, e, { steps: normalizeSteps(e.steps) }));
         saveLocal(entries);
         setOnlineState(true);
         render();
@@ -756,10 +875,10 @@
 
   function updateTabCounts() {
     const active = getActiveEntries();
-    ["problem", "put_together", "efficient_solve"].forEach((t) => {
+    ["problem", "put_together", "efficient_solve", "my_needs"].forEach((t) => {
       const cnt = active.filter((e) => e.tab === t).length;
       const el = document.getElementById("cnt-" + t);
-      if (el) el.textContent = cnt + (cnt === 1 ? " entry" : " entries");
+      if (el) el.textContent = String(cnt);
     });
   }
 
@@ -775,6 +894,25 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function renderCardSteps(e) {
+    const steps = normalizeSteps(e.steps);
+    if (!steps.length) return "";
+    const doneCnt = steps.filter((s) => s.done).length;
+    const pct = Math.round((doneCnt / steps.length) * 100);
+    return (
+      '<div class="steps-box">' +
+        '<div class="steps-hdr"><span>Steps</span><span>' + doneCnt + " / " + steps.length + " done</span></div>" +
+        '<div class="steps-prog"><div style="width:' + pct + '%"></div></div>' +
+        steps.map((s, idx) => (
+          '<label class="step-item' + (s.done ? " done" : "") + '">' +
+            '<input type="checkbox" data-toggle-entry="' + escapeHtml(e.id) + '" data-step-idx="' + idx + '"' + (s.done ? " checked" : "") + " />" +
+            "<span>" + escapeHtml(s.text) + "</span>" +
+          "</label>"
+        )).join("") +
+      "</div>"
+    );
   }
 
   function render() {
@@ -807,10 +945,12 @@
       .filter((e) => stFilter === "ALL" || e.status === stFilter)
       .filter((e) => {
         if (!q) return true;
+        const stepTxt = normalizeSteps(e.steps).map((s) => s.text).join(" ").toLowerCase();
         return (
           (e.title || "").toLowerCase().includes(q) ||
           (e.body || "").toLowerCase().includes(q) ||
-          (e.tags || "").toLowerCase().includes(q)
+          (e.tags || "").toLowerCase().includes(q) ||
+          stepTxt.includes(q)
         );
       })
       .sort((a, b) => {
@@ -821,21 +961,23 @@
 
     const feed = document.getElementById("feed");
     if (!list.length) {
-      feed.innerHTML = '<div class="empty">No journal entries in this tab yet.<br/>Tap <strong>+ Log Entry</strong> to record your first entry.</div>';
+      feed.innerHTML = '<div class="empty">No entries in this tab yet.<br/>Tap <strong>+ Log Entry</strong> to add one.</div>';
       return;
     }
 
     feed.innerHTML = list.map((e) => {
-      const linkedTitle = e.tab !== "problem" ? getProblemTitle(e.linked_problem_id) : "";
+      const showLinked = e.tab === "put_together" || e.tab === "efficient_solve";
+      const linkedTitle = showLinked ? getProblemTitle(e.linked_problem_id) : "";
       const tagsHtml = e.tags
         ? "<span>#" + escapeHtml(e.tags.split(",").map((t) => t.trim()).filter(Boolean).join(" #")) + "</span>"
         : "";
       const linkHtml = linkedTitle
         ? '<button type="button" class="link-chip" data-filter-id="' + escapeHtml(e.linked_problem_id) + '">Problem: ' + escapeHtml(linkedTitle) + "</button>"
         : "";
-      const quickFollowHtml = e.tab === "problem"
-        ? '<button type="button" class="mini-btn" data-add-tab="put_together" data-prob-id="' + escapeHtml(e.id) + '">+ Put Together</button>' +
-          '<button type="button" class="mini-btn" data-add-tab="efficient_solve" data-prob-id="' + escapeHtml(e.id) + '">+ Efficient Solve</button>' +
+      const isProblemTab = e.tab === "problem" || e.tab === "my_needs";
+      const quickFollowHtml = isProblemTab
+        ? '<button type="button" class="mini-btn" data-add-tab="put_together" data-prob-id="' + escapeHtml(e.id) + '">+ Research</button>' +
+          '<button type="button" class="mini-btn" data-add-tab="efficient_solve" data-prob-id="' + escapeHtml(e.id) + '">+ Steps</button>' +
           '<button type="button" class="mini-btn" data-filter-id="' + escapeHtml(e.id) + '">View Linked</button>'
         : "";
 
@@ -851,6 +993,7 @@
             tagsHtml +
           "</div>" +
           (e.body ? '<div class="card-body">' + escapeHtml(e.body) + "</div>" : "") +
+          renderCardSteps(e) +
           '<div class="card-actions">' +
             quickFollowHtml +
             '<button type="button" class="mini-btn" data-edit-id="' + escapeHtml(e.id) + '">Edit</button>' +
@@ -863,10 +1006,36 @@
 
   function populateProblemOptions(selectedId) {
     const sel = document.getElementById("fLinkedProblem");
-    const probs = getActiveEntries().filter((e) => e.tab === "problem");
+    const probs = getActiveEntries().filter((e) => e.tab === "problem" || e.tab === "my_needs");
     sel.innerHTML = '<option value="">-- Standalone Entry --</option>' +
-      probs.map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.entry_date + " · " + p.title) + "</option>").join("");
+      probs.map((p) => {
+        const prefix = p.tab === "my_needs" ? "[My Needs] " : "[Around Me] ";
+        return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(prefix + p.entry_date + " · " + p.title) + "</option>";
+      }).join("");
     sel.value = selectedId || "";
+  }
+
+  function renderStepEditor() {
+    const container = document.getElementById("stepEditorList");
+    container.innerHTML = draftSteps.map((s, idx) => (
+      '<div class="step-edit-row">' +
+        '<input type="checkbox" data-draft-check="' + idx + '"' + (s.done ? " checked" : "") + " />" +
+        '<input type="text" data-draft-text="' + idx + '" value="' + escapeHtml(s.text) + '" />' +
+        '<button type="button" class="mini-btn danger" data-draft-del="' + idx + '">✕</button>' +
+      "</div>"
+    )).join("");
+  }
+
+  function addDraftStep() {
+    const inp = document.getElementById("newStepInput");
+    const raw = inp.value.trim();
+    if (!raw) return;
+    raw.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).forEach((line) => {
+      draftSteps.push({ text: line, done: false });
+    });
+    inp.value = "";
+    renderStepEditor();
+    inp.focus();
   }
 
   function updateModalTabFields() {
@@ -874,11 +1043,19 @@
     const meta = TAB_META[tab] || TAB_META.problem;
     document.getElementById("fBodyLabel").textContent = meta.bodyLabel;
     document.getElementById("fBody").placeholder = meta.placeholder;
+
     const linkedField = document.getElementById("linkedProblemField");
-    if (tab === "problem") {
+    if (tab === "problem" || tab === "my_needs") {
       linkedField.classList.add("hidden");
     } else {
       linkedField.classList.remove("hidden");
+    }
+
+    const stepsField = document.getElementById("stepsEditorField");
+    if (tab === "efficient_solve" || tab === "my_needs" || draftSteps.length > 0) {
+      stepsField.classList.remove("hidden");
+    } else {
+      stepsField.classList.add("hidden");
     }
   }
 
@@ -893,7 +1070,10 @@
     document.getElementById("fBody").value = existing ? existing.body : "";
     document.getElementById("fStatus").value = existing ? existing.status : "Open";
     document.getElementById("fTags").value = existing ? existing.tags : "";
+    draftSteps = existing ? normalizeSteps(existing.steps).map((s) => Object.assign({}, s)) : [];
+    document.getElementById("newStepInput").value = "";
     populateProblemOptions(existing ? existing.linked_problem_id : (o.linkedProblemId || ""));
+    renderStepEditor();
     updateModalTabFields();
     document.getElementById("entryModal").classList.add("open");
     setTimeout(() => document.getElementById("fTitle").focus(), 60);
@@ -905,6 +1085,9 @@
 
   async function saveEntryFromForm(ev) {
     ev.preventDefault();
+    const pendingStep = document.getElementById("newStepInput").value.trim();
+    if (pendingStep) addDraftStep();
+
     const id = document.getElementById("fId").value.trim() || makeId();
     const tab = document.getElementById("fTab").value;
     const title = document.getElementById("fTitle").value.trim();
@@ -912,12 +1095,14 @@
 
     const ts = nowIso();
     const existing = entries.find((e) => e.id === id);
+    const isProb = tab === "problem" || tab === "my_needs";
     const item = {
       id: id,
       tab: tab,
       title: title,
       body: document.getElementById("fBody").value.trim(),
-      linked_problem_id: tab === "problem" ? "" : document.getElementById("fLinkedProblem").value,
+      linked_problem_id: isProb ? "" : document.getElementById("fLinkedProblem").value,
+      steps: normalizeSteps(draftSteps),
       tags: document.getElementById("fTags").value.trim(),
       status: document.getElementById("fStatus").value,
       entry_date: document.getElementById("fDate").value || todayIso(),
@@ -937,6 +1122,19 @@
     await syncWithServer();
   }
 
+  async function toggleStepDone(entryId, stepIdx, checked) {
+    const idx = entries.findIndex((e) => e.id === entryId);
+    if (idx < 0) return;
+    const steps = normalizeSteps(entries[idx].steps);
+    if (!steps[stepIdx]) return;
+    steps[stepIdx].done = checked;
+    entries[idx].steps = steps;
+    entries[idx].updated_at = nowIso();
+    saveLocal(entries);
+    render();
+    await syncWithServer();
+  }
+
   async function deleteEntry(id) {
     if (!confirm("Delete this journal entry?")) return;
     const idx = entries.findIndex((e) => e.id === id);
@@ -947,6 +1145,37 @@
       render();
       await syncWithServer();
     }
+  }
+
+  function buildClientMarkdown() {
+    const active = getActiveEntries();
+    const probMap = {};
+    active.filter((e) => e.tab === "problem" || e.tab === "my_needs").forEach((p) => { probMap[p.id] = p.title; });
+    const sections = [
+      ["problem", "Tab 1 - Problems Around Me"],
+      ["put_together", "Tab 2 - Best Solved Around the World"],
+      ["efficient_solve", "Tab 3 - Steps I Should Do"],
+      ["my_needs", "Tab 4 - My Problems / Needs"]
+    ];
+    const lines = ["# Solve Journal", "", "Exported: " + nowIso(), ""];
+    sections.forEach(([key, heading]) => {
+      lines.push("## " + heading, "");
+      const items = active.filter((e) => e.tab === key);
+      if (!items.length) { lines.push("_No entries yet._", ""); return; }
+      items.forEach((it) => {
+        const lnk = it.linked_problem_id && probMap[it.linked_problem_id] ? " (Problem: " + probMap[it.linked_problem_id] + ")" : "";
+        lines.push("### [" + it.entry_date + "] " + it.title + " - `" + it.status + "`" + lnk);
+        if (it.tags) lines.push("Tags: `" + it.tags + "`");
+        if (it.body) lines.push("", it.body);
+        const sts = normalizeSteps(it.steps);
+        if (sts.length) {
+          lines.push("");
+          sts.forEach((st) => lines.push("- [" + (st.done ? "x" : " ") + "] " + st.text));
+        }
+        lines.push("");
+      });
+    });
+    return lines.join("\n");
   }
 
   async function openSyncModal() {
@@ -969,9 +1198,9 @@
       box.innerHTML =
         "<strong>Server Status:</strong> Connected (SQLite synced)<br/>" +
         "<strong>PC URL:</strong> <code>" + escapeHtml(info.local_url) + "</code><br/>" +
-        "<strong>Phone URL (open on phone browser):</strong><br/>" + lanHtml;
+        "<strong>Phone URL:</strong><br/>" + lanHtml;
     } catch (_) {
-      box.innerHTML = "<strong>Server Status:</strong> Offline mode (entries safely saved on device). Start <code>run_mobile_journal.bat</code> on your PC to sync.";
+      box.innerHTML = "<strong>Server Status:</strong> Offline mode (entries safely saved on device).";
     }
   }
 
@@ -984,10 +1213,41 @@
   });
 
   document.getElementById("newEntryBtn").addEventListener("click", () => {
-    openEntryModal({ tab: currentTab, linkedProblemId: currentTab !== "problem" ? linkedFilterId : "" });
+    openEntryModal({
+      tab: currentTab,
+      linkedProblemId: (currentTab === "put_together" || currentTab === "efficient_solve") ? linkedFilterId : ""
+    });
   });
 
   document.getElementById("fTab").addEventListener("change", updateModalTabFields);
+  document.getElementById("addStepBtn").addEventListener("click", addDraftStep);
+  document.getElementById("newStepInput").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      addDraftStep();
+    }
+  });
+
+  document.getElementById("stepEditorList").addEventListener("input", (ev) => {
+    const idx = ev.target.getAttribute("data-draft-text");
+    if (idx !== null && draftSteps[Number(idx)]) {
+      draftSteps[Number(idx)].text = ev.target.value;
+    }
+  });
+  document.getElementById("stepEditorList").addEventListener("change", (ev) => {
+    const idx = ev.target.getAttribute("data-draft-check");
+    if (idx !== null && draftSteps[Number(idx)]) {
+      draftSteps[Number(idx)].done = ev.target.checked;
+    }
+  });
+  document.getElementById("stepEditorList").addEventListener("click", (ev) => {
+    const idx = ev.target.getAttribute("data-draft-del");
+    if (idx !== null) {
+      draftSteps.splice(Number(idx), 1);
+      renderStepEditor();
+    }
+  });
+
   document.getElementById("entryForm").addEventListener("submit", saveEntryFromForm);
   document.getElementById("closeModalBtn").addEventListener("click", closeEntryModal);
   document.getElementById("cancelModalBtn").addEventListener("click", closeEntryModal);
@@ -996,6 +1256,14 @@
   document.getElementById("clearLinkedFilterBtn").addEventListener("click", () => {
     linkedFilterId = "";
     render();
+  });
+
+  document.getElementById("feed").addEventListener("change", (ev) => {
+    const eId = ev.target.getAttribute("data-toggle-entry");
+    const sIdx = ev.target.getAttribute("data-step-idx");
+    if (eId !== null && sIdx !== null) {
+      toggleStepDone(eId, Number(sIdx), ev.target.checked);
+    }
   });
 
   document.getElementById("feed").addEventListener("click", (ev) => {
@@ -1021,7 +1289,7 @@
     const filterBtn = ev.target.closest("[data-filter-id]");
     if (filterBtn) {
       linkedFilterId = filterBtn.getAttribute("data-filter-id");
-      if (currentTab === "problem") currentTab = "put_together";
+      if (currentTab === "problem" || currentTab === "my_needs") currentTab = "put_together";
       render();
     }
   });
@@ -1034,31 +1302,6 @@
     await syncWithServer();
     openSyncModal();
   });
-  function buildClientMarkdown() {
-    const active = getActiveEntries();
-    const probMap = {};
-    active.filter((e) => e.tab === "problem").forEach((p) => { probMap[p.id] = p.title; });
-    const sections = [
-      ["problem", "Tab 1 - Problem / Need"],
-      ["put_together", "Tab 2 - How Things Were Put Together"],
-      ["efficient_solve", "Tab 3 - Solve Efficiently (High Quality)"]
-    ];
-    const lines = ["# 3-Tab Solve Journal", "", "Exported: " + nowIso(), ""];
-    sections.forEach(([key, heading]) => {
-      lines.push("## " + heading, "");
-      const items = active.filter((e) => e.tab === key);
-      if (!items.length) { lines.push("_No entries yet._", ""); return; }
-      items.forEach((it) => {
-        const lnk = it.linked_problem_id && probMap[it.linked_problem_id] ? " (Problem: " + probMap[it.linked_problem_id] + ")" : "";
-        lines.push("### [" + it.entry_date + "] " + it.title + " - `" + it.status + "`" + lnk);
-        if (it.tags) lines.push("Tags: `" + it.tags + "`");
-        if (it.body) lines.push("", it.body);
-        lines.push("");
-      });
-    });
-    return lines.join("\n");
-  }
-
   document.getElementById("exportMdBtn").addEventListener("click", () => {
     if (!isStaticHosted()) {
       window.location.href = "./api/export/md";
@@ -1087,7 +1330,9 @@
         if (!Array.isArray(imported)) return;
         const byId = new Map(entries.map((e) => [e.id, e]));
         imported.forEach((item) => {
-          if (item && item.id && item.title) byId.set(item.id, item);
+          if (item && item.id && item.title) {
+            byId.set(item.id, Object.assign({}, item, { steps: normalizeSteps(item.steps) }));
+          }
         });
         entries = Array.from(byId.values());
         saveLocal(entries);
@@ -1100,7 +1345,6 @@
     reader.readAsText(file);
   });
 
-  // PWA Install Prompt
   window.addEventListener("beforeinstallprompt", (ev) => {
     ev.preventDefault();
     deferredInstallPrompt = ev;
@@ -1118,7 +1362,6 @@
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 
-  // Init
   entries = loadLocal();
   render();
   syncWithServer();
