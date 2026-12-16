@@ -1,4 +1,4 @@
-const CACHE_NAME = "solve-journal-v3";
+const CACHE_NAME = "solve-journal-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -24,13 +24,13 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (url.pathname.includes("/api/")) {
+  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.includes("/api/")) {
     return;
   }
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (req.method === "GET" && res && res.status === 200) {
+        if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }

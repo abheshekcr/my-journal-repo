@@ -716,6 +716,22 @@
       <button type="button" class="mini-btn" id="closeSyncBtn">Close</button>
     </div>
     <div class="info-box" id="serverInfoBox">Checking connection...</div>
+    <div class="info-box" id="cloudSyncBox">
+      <strong>Automatic Cloud Sync (Phone ↔ PC via Private GitHub Gist):</strong><br/>
+      <span id="cloudStatusText" style="color:var(--muted)">Not connected yet.</span>
+      <div class="field" style="margin-top:8px;">
+        <label for="ghTokenInput">GitHub Token (<code>gist</code> scope) — <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=SolveJournal" target="_blank" rel="noopener" style="color:#7dd3fc;">Create token</a></label>
+        <input type="password" id="ghTokenInput" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="ghGistInput">Private Gist ID (auto-detected if blank)</label>
+        <input type="text" id="ghGistInput" placeholder="Leave blank on 1st or 2nd device (auto-finds solve-journal-sync.json)" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn-primary" id="saveCloudBtn" style="padding:7px 12px; font-size:12.5px;">Save &amp; Sync Cloud</button>
+        <button type="button" class="mini-btn danger" id="clearCloudBtn">Disconnect</button>
+      </div>
+    </div>
     <div class="info-box">
       <strong>Install on Mobile Phone:</strong><br/>
       1. Open the app URL in Chrome (Android) or Safari (iPhone).<br/>
@@ -738,6 +754,9 @@
 <script>
 (function () {
   const STORAGE_KEY = "solve_journal_entries_v1";
+  const GH_TOKEN_KEY = "solve_journal_gh_token_v1";
+  const GH_GIST_KEY = "solve_journal_gh_gist_id_v1";
+  const GH_GIST_FILE = "solve-journal-sync.json";
   const TAB_META = {
     problem: {
       title: "1. Problems Around Me",
@@ -770,6 +789,9 @@
   let draftSteps = [];
   let linkedFilterId = "";
   let deferredInstallPrompt = null;
+  let lastCloudError = "";
+  let lastCloudSyncAt = "";
+  let syncInFlight = false;
 
   function todayIso() {
     const d = new Date();
@@ -828,12 +850,51 @@
     return location.protocol === "https:" || location.hostname.endsWith("github.io");
   }
 
-  function setOnlineState(online) {
+  function getCloudCreds() {
+    try {
+      return {
+        token: (localStorage.getItem(GH_TOKEN_KEY) || "").trim(),
+        gistId: (localStorage.getItem(GH_GIST_KEY) || "").trim()
+      };
+    } catch (_) {
+      return { token: "", gistId: "" };
+    }
+  }
+
+  function mergeEntryLists(localList, remoteList) {
+    const map = new Map();
+    const apply = (arr) => {
+      (Array.isArray(arr) ? arr : []).forEach((raw) => {
+        if (!raw || !raw.id) return;
+        const item = Object.assign({}, raw, {
+          steps: normalizeSteps(raw.steps),
+          deleted: raw.deleted ? 1 : 0,
+          updated_at: String(raw.updated_at || raw.created_at || "")
+        });
+        const prev = map.get(item.id);
+        if (!prev || item.updated_at >= prev.updated_at) {
+          map.set(item.id, item);
+        }
+      });
+    };
+    apply(remoteList);
+    apply(localList);
+    return Array.from(map.values());
+  }
+
+  function setOnlineState(localOnline, cloudOnline) {
     const btn = document.getElementById("syncMenuBtn");
     const lbl = document.getElementById("syncLabel");
-    if (online) {
+    const creds = getCloudCreds();
+    if (cloudOnline) {
       btn.classList.add("online");
-      lbl.textContent = "Synced";
+      lbl.textContent = "Cloud Synced";
+    } else if (localOnline) {
+      btn.classList.add("online");
+      lbl.textContent = "PC Synced";
+    } else if (creds.token) {
+      btn.classList.remove("online");
+      lbl.textContent = "Cloud Offline";
     } else if (isStaticHosted()) {
       btn.classList.add("online");
       lbl.textContent = "On Device";
@@ -843,29 +904,134 @@
     }
   }
 
-  async function syncWithServer() {
-    if (isStaticHosted()) {
-      setOnlineState(false);
+  async function ghRequest(path, token, opts) {
+    const res = await fetch("https://api.github.com" + path, Object.assign({
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      }
+    }, opts || {}));
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error("GitHub " + res.status + (txt ? ": " + txt.slice(0, 120) : ""));
+    }
+    return res.json();
+  }
+
+  async function resolveOrCreateGist(token, existingId) {
+    if (existingId) return existingId;
+    const gists = await ghRequest("/gists?per_page=30&_=" + Date.now(), token);
+    if (Array.isArray(gists)) {
+      const hit = gists.find((g) => g && g.files && g.files[GH_GIST_FILE]);
+      if (hit && hit.id) {
+        localStorage.setItem(GH_GIST_KEY, hit.id);
+        return hit.id;
+      }
+    }
+    const created = await ghRequest("/gists", token, {
+      method: "POST",
+      body: JSON.stringify({
+        description: "Solve Journal Cloud Sync Data",
+        public: false,
+        files: {
+          [GH_GIST_FILE]: {
+            content: JSON.stringify({ entries: entries, updated_at: nowIso() })
+          }
+        }
+      })
+    });
+    localStorage.setItem(GH_GIST_KEY, created.id);
+    return created.id;
+  }
+
+  async function syncWithGitHubGist() {
+    const creds = getCloudCreds();
+    if (!creds.token) return false;
+    try {
+      const gistId = await resolveOrCreateGist(creds.token, creds.gistId);
+      const gist = await ghRequest("/gists/" + encodeURIComponent(gistId) + "?_=" + Date.now(), creds.token);
+      const fileObj = gist && gist.files && gist.files[GH_GIST_FILE];
+      let remoteEntries = [];
+      let rawText = fileObj ? (fileObj.content || "") : "";
+      if (fileObj && fileObj.truncated && fileObj.raw_url) {
+        rawText = await fetch(fileObj.raw_url).then((r) => r.text());
+      }
+      if (rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          remoteEntries = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : []);
+        } catch (_) {
+          remoteEntries = [];
+        }
+      }
+      const merged = mergeEntryLists(entries, remoteEntries);
+      const normStr = (arr) => JSON.stringify(arr.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))));
+      const needRemotePush = !fileObj || normStr(merged) !== normStr(remoteEntries);
+
+      entries = merged;
+      saveLocal(entries);
+      render();
+
+      if (needRemotePush) {
+        await ghRequest("/gists/" + encodeURIComponent(gistId), creds.token, {
+          method: "PATCH",
+          body: JSON.stringify({
+            files: {
+              [GH_GIST_FILE]: {
+                content: JSON.stringify({ entries: entries, updated_at: nowIso() })
+              }
+            }
+          })
+        });
+      }
+      lastCloudError = "";
+      lastCloudSyncAt = nowIso().replace("T", " ");
+      return true;
+    } catch (err) {
+      lastCloudError = String((err && err.message) || err || "Cloud sync failed");
       return false;
     }
+  }
+
+  async function syncWithServer() {
+    if (syncInFlight) return false;
+    syncInFlight = true;
+    let localOk = false;
+    let cloudOk = false;
     try {
-      const res = await fetch("./api/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ entries: entries })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      if (Array.isArray(data.entries)) {
-        entries = data.entries.map((e) => Object.assign({}, e, { steps: normalizeSteps(e.steps) }));
-        saveLocal(entries);
-        setOnlineState(true);
-        render();
+      if (!isStaticHosted()) {
+        try {
+          const res = await fetch("./api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ entries: entries })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.entries)) {
+              entries = mergeEntryLists(entries, data.entries);
+              saveLocal(entries);
+              localOk = true;
+              render();
+            }
+          }
+        } catch (_) {}
       }
-      return true;
-    } catch (_) {
-      setOnlineState(false);
-      return false;
+      cloudOk = await syncWithGitHubGist();
+      if (cloudOk && !isStaticHosted() && localOk) {
+        try {
+          await fetch("./api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ entries: entries })
+          });
+        } catch (_) {}
+      }
+      setOnlineState(localOk, cloudOk);
+      return localOk || cloudOk;
+    } finally {
+      syncInFlight = false;
     }
   }
 
@@ -1178,8 +1344,29 @@
     return lines.join("\n");
   }
 
+  function refreshCloudStatusUI() {
+    const creds = getCloudCreds();
+    document.getElementById("ghTokenInput").value = creds.token;
+    document.getElementById("ghGistInput").value = creds.gistId;
+    const statusEl = document.getElementById("cloudStatusText");
+    if (!creds.token) {
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = "Not connected. Paste a GitHub token (gist scope) on each device to sync automatically.";
+    } else if (lastCloudError) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Sync error: " + lastCloudError;
+    } else if (lastCloudSyncAt) {
+      statusEl.style.color = "#6ee7b7";
+      statusEl.textContent = "Connected & synced at " + lastCloudSyncAt + (creds.gistId ? " (Gist " + creds.gistId.slice(0, 8) + "...)" : "");
+    } else {
+      statusEl.style.color = "#fcd34d";
+      statusEl.textContent = "Token saved. Tap Save & Sync Cloud to sync.";
+    }
+  }
+
   async function openSyncModal() {
     document.getElementById("syncModal").classList.add("open");
+    refreshCloudStatusUI();
     const box = document.getElementById("serverInfoBox");
     if (isStaticHosted()) {
       box.innerHTML =
@@ -1298,10 +1485,36 @@
   document.getElementById("closeSyncBtn").addEventListener("click", () => {
     document.getElementById("syncModal").classList.remove("open");
   });
+  document.getElementById("saveCloudBtn").addEventListener("click", async () => {
+    const tok = document.getElementById("ghTokenInput").value.trim();
+    const gid = document.getElementById("ghGistInput").value.trim();
+    if (!tok) {
+      alert("Please paste a GitHub Personal Access Token with 'gist' scope.");
+      return;
+    }
+    localStorage.setItem(GH_TOKEN_KEY, tok);
+    if (gid) localStorage.setItem(GH_GIST_KEY, gid);
+    else localStorage.removeItem(GH_GIST_KEY);
+    document.getElementById("cloudStatusText").textContent = "Syncing with GitHub Gist...";
+    await syncWithServer();
+    refreshCloudStatusUI();
+  });
+  document.getElementById("clearCloudBtn").addEventListener("click", () => {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    localStorage.removeItem(GH_GIST_KEY);
+    lastCloudError = "";
+    lastCloudSyncAt = "";
+    setOnlineState(false, false);
+    refreshCloudStatusUI();
+  });
   document.getElementById("syncNowBtn").addEventListener("click", async () => {
     await syncWithServer();
     openSyncModal();
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncWithServer();
+  });
+  window.addEventListener("online", () => syncWithServer());
   document.getElementById("exportMdBtn").addEventListener("click", () => {
     if (!isStaticHosted()) {
       window.location.href = "./api/export/md";
