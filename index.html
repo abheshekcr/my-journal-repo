@@ -50,7 +50,11 @@
     line-height: 1.5;
     min-height: 100vh;
     padding-top: var(--safe-top);
-    padding-bottom: calc(86px + var(--safe-bottom));
+    padding-bottom: calc(108px + var(--safe-bottom));
+  }
+
+  @media (min-width: 640px) {
+    body { padding-bottom: calc(76px + var(--safe-bottom)); }
   }
 
   /* Header */
@@ -574,7 +578,7 @@
     font-size: 13.5px;
   }
 
-  /* Bottom 4-Tab Navigation */
+  /* Bottom 6-Tab Navigation (Clean 3x2 mobile grid, 6-col desktop row) */
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -585,64 +589,77 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--line-strong);
-    padding: 6px 6px calc(6px + var(--safe-bottom));
+    padding: 8px 10px calc(8px + var(--safe-bottom));
   }
 
   .bottom-nav-inner {
     max-width: 860px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 3px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  @media (min-width: 640px) {
+    .bottom-nav-inner {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 
   .tab-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    border-radius: 11px;
-    padding: 7px 4px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text-2);
+    border-radius: 10px;
+    padding: 8px 7px;
+    min-height: 38px;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 5px;
     font-family: inherit;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
-  .tab-btn .tab-num {
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    opacity: 0.8;
+  .tab-btn .tab-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    opacity: 0.85;
   }
+
+  .tab-btn[data-tab="problem"] .tab-dot { background: var(--tab-problem); }
+  .tab-btn[data-tab="put_together"] .tab-dot { background: var(--tab-put); }
+  .tab-btn[data-tab="efficient_solve"] .tab-dot { background: var(--tab-solve); }
+  .tab-btn[data-tab="my_needs"] .tab-dot { background: var(--tab-my); }
+  .tab-btn[data-tab="ideal_life"] .tab-dot { background: var(--tab-ideal); }
+  .tab-btn[data-tab="my_routine"] .tab-dot { background: var(--tab-routine); }
 
   .tab-btn .tab-lbl {
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.15;
-    text-align: center;
-  }
-
-  @media (max-width: 480px) {
-    .tab-btn { padding: 6px 2px; }
-    .tab-btn .tab-lbl { font-size: 9.5px; }
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tab-btn .tab-cnt {
-    font-size: 10px;
-    opacity: 0.75;
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0.72;
+    flex-shrink: 0;
   }
 
-  .tab-btn[data-tab="problem"].active { background: var(--tab-problem-soft); color: #f0b1a4; }
-  .tab-btn[data-tab="put_together"].active { background: var(--tab-put-soft); color: #ebd29b; }
-  .tab-btn[data-tab="efficient_solve"].active { background: var(--tab-solve-soft); color: #b1dbc0; }
-  .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); color: #b6d3e6; }
-  .tab-btn[data-tab="ideal_life"].active { background: var(--tab-ideal-soft); color: #dcc4f5; }
-  .tab-btn[data-tab="my_routine"].active { background: var(--tab-routine-soft); color: #9ee2d5; }
+  .tab-btn[data-tab="problem"].active { background: var(--tab-problem-soft); border-color: rgba(226, 139, 121, 0.45); color: #f0b1a4; }
+  .tab-btn[data-tab="put_together"].active { background: var(--tab-put-soft); border-color: rgba(223, 192, 123, 0.45); color: #ebd29b; }
+  .tab-btn[data-tab="efficient_solve"].active { background: var(--tab-solve-soft); border-color: rgba(142, 196, 158, 0.45); color: #b1dbc0; }
+  .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); border-color: rgba(148, 184, 208, 0.45); color: #b6d3e6; }
+  .tab-btn[data-tab="ideal_life"].active { background: var(--tab-ideal-soft); border-color: rgba(200, 168, 233, 0.45); color: #dcc4f5; }
+  .tab-btn[data-tab="my_routine"].active { background: var(--tab-routine-soft); border-color: rgba(124, 198, 184, 0.45); color: #9ee2d5; }
 
   /* Modal Sheet */
   .modal-backdrop {
@@ -889,36 +906,36 @@
   <section class="feed" id="feed"></section>
 </main>
 
-<!-- 4 Bottom Tabs -->
+<!-- Bottom Tabs -->
 <nav class="bottom-nav" aria-label="Journal Navigation">
   <div class="bottom-nav-inner">
     <button type="button" class="tab-btn active" data-tab="problem">
-      <span class="tab-num">Tab 1</span>
+      <span class="tab-dot" aria-hidden="true"></span>
       <span class="tab-lbl">Around Me</span>
       <span class="tab-cnt" id="cnt-problem">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="put_together">
-      <span class="tab-num">Tab 2</span>
-      <span class="tab-lbl">World Research</span>
+      <span class="tab-dot" aria-hidden="true"></span>
+      <span class="tab-lbl">Research</span>
       <span class="tab-cnt" id="cnt-put_together">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="efficient_solve">
-      <span class="tab-num">Tab 3</span>
-      <span class="tab-lbl">Action Steps</span>
+      <span class="tab-dot" aria-hidden="true"></span>
+      <span class="tab-lbl">Actions</span>
       <span class="tab-cnt" id="cnt-efficient_solve">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="my_needs">
-      <span class="tab-num">Tab 4</span>
+      <span class="tab-dot" aria-hidden="true"></span>
       <span class="tab-lbl">My Needs</span>
       <span class="tab-cnt" id="cnt-my_needs">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="ideal_life">
-      <span class="tab-num">Tab 5</span>
+      <span class="tab-dot" aria-hidden="true"></span>
       <span class="tab-lbl">Ideal Life</span>
       <span class="tab-cnt" id="cnt-ideal_life">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="my_routine">
-      <span class="tab-num">Tab 6</span>
+      <span class="tab-dot" aria-hidden="true"></span>
       <span class="tab-lbl">My Routine</span>
       <span class="tab-cnt" id="cnt-my_routine">0</span>
     </button>
