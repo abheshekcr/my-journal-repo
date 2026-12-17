@@ -1,7 +1,7 @@
 {
   "name": "Solve Journal",
   "short_name": "SolveJournal",
-  "description": "Problems Around Me, Best Solved Globally, Action Steps, and My Needs",
+  "description": "Problems Around Me, Best Solved Globally, Action Steps, My Needs, Ideal Life, and My Routine",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

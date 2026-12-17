@@ -29,6 +29,10 @@
     --tab-solve-soft: rgba(142, 196, 158, 0.15);
     --tab-my: #94b8d0;
     --tab-my-soft: rgba(148, 184, 208, 0.15);
+    --tab-ideal: #c8a8e9;
+    --tab-ideal-soft: rgba(200, 168, 233, 0.15);
+    --tab-routine: #7cc6b8;
+    --tab-routine-soft: rgba(124, 198, 184, 0.15);
     --accent: #d8cbb8;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -310,6 +314,8 @@
   body[data-tab="put_together"] .btn-primary { background: var(--tab-put); color: #1c180f; }
   body[data-tab="efficient_solve"] .btn-primary { background: var(--tab-solve); color: #101b14; }
   body[data-tab="my_needs"] .btn-primary { background: var(--tab-my); color: #101920; }
+  body[data-tab="ideal_life"] .btn-primary { background: var(--tab-ideal); color: #1b1324; }
+  body[data-tab="my_routine"] .btn-primary { background: var(--tab-routine); color: #0f1d1b; }
   body[data-view="home"] .btn-primary { background: var(--text); color: #242321; }
 
   /* Controls */
@@ -385,6 +391,8 @@
   .card[data-tab="put_together"] { border-left-color: var(--tab-put); }
   .card[data-tab="efficient_solve"] { border-left-color: var(--tab-solve); }
   .card[data-tab="my_needs"] { border-left-color: var(--tab-my); }
+  .card[data-tab="ideal_life"] { border-left-color: var(--tab-ideal); }
+  .card[data-tab="my_routine"] { border-left-color: var(--tab-routine); }
 
   .card-top {
     display: flex;
@@ -442,6 +450,38 @@
     white-space: pre-wrap;
     word-break: break-word;
     margin-bottom: 10px;
+  }
+
+  .routine-time-chip {
+    background: var(--tab-routine-soft);
+    color: #9ee2d5;
+    border: 1px solid rgba(124, 198, 184, 0.35);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .why-box {
+    background: rgba(124, 198, 184, 0.08);
+    border: 1px solid rgba(124, 198, 184, 0.24);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .why-box-lbl {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tab-routine);
+    margin-bottom: 3px;
   }
 
   /* Interactive Steps Checklist on Cards */
@@ -552,8 +592,8 @@
     max-width: 860px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
   }
 
   .tab-btn {
@@ -581,10 +621,15 @@
   }
 
   .tab-btn .tab-lbl {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .tab-btn { padding: 6px 2px; }
+    .tab-btn .tab-lbl { font-size: 9.5px; }
   }
 
   .tab-btn .tab-cnt {
@@ -596,6 +641,8 @@
   .tab-btn[data-tab="put_together"].active { background: var(--tab-put-soft); color: #ebd29b; }
   .tab-btn[data-tab="efficient_solve"].active { background: var(--tab-solve-soft); color: #b1dbc0; }
   .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); color: #b6d3e6; }
+  .tab-btn[data-tab="ideal_life"].active { background: var(--tab-ideal-soft); color: #dcc4f5; }
+  .tab-btn[data-tab="my_routine"].active { background: var(--tab-routine-soft); color: #9ee2d5; }
 
   /* Modal Sheet */
   .modal-backdrop {
@@ -809,6 +856,8 @@
 
   <div class="home-footer-actions">
     <button type="button" class="ghost-pill" data-jump-tab="my_needs" id="homeMyNeedsBtn">My Problems / Needs (0)</button>
+    <button type="button" class="ghost-pill" data-jump-tab="ideal_life" id="homeIdealLifeBtn">Ideal Life (0)</button>
+    <button type="button" class="ghost-pill" data-jump-tab="my_routine" id="homeMyRoutineBtn">My Routine (0)</button>
     <button type="button" class="ghost-pill" id="homeQuickLogBtn">+ Quick Log Entry</button>
   </div>
 </section>
@@ -863,6 +912,16 @@
       <span class="tab-lbl">My Needs</span>
       <span class="tab-cnt" id="cnt-my_needs">0</span>
     </button>
+    <button type="button" class="tab-btn" data-tab="ideal_life">
+      <span class="tab-num">Tab 5</span>
+      <span class="tab-lbl">Ideal Life</span>
+      <span class="tab-cnt" id="cnt-ideal_life">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="my_routine">
+      <span class="tab-num">Tab 6</span>
+      <span class="tab-lbl">My Routine</span>
+      <span class="tab-cnt" id="cnt-my_routine">0</span>
+    </button>
   </div>
 </nav>
 
@@ -883,6 +942,8 @@
             <option value="put_together">2. World Research (Best Solved)</option>
             <option value="efficient_solve">3. Action Steps (What I Should Do)</option>
             <option value="my_needs">4. My Problems / Needs</option>
+            <option value="ideal_life">5. Ideal Life (How Life Could Be)</option>
+            <option value="my_routine">6. My Routine (Routine, Time &amp; Why)</option>
           </select>
         </div>
         <div class="field">
@@ -892,7 +953,7 @@
       </div>
 
       <div class="field">
-        <label for="fTitle">Title</label>
+        <label for="fTitle" id="fTitleLabel">Title</label>
         <input type="text" id="fTitle" placeholder="Clear summary of this entry..." required />
       </div>
 
@@ -901,6 +962,17 @@
         <select id="fLinkedProblem">
           <option value="">-- Standalone Entry --</option>
         </select>
+      </div>
+
+      <div class="hidden" id="routineFields">
+        <div class="field">
+          <label for="fTimeSpent">Time Spent on It</label>
+          <input type="text" id="fTimeSpent" placeholder="e.g. 45 mins (06:30 - 07:15)" />
+        </div>
+        <div class="field">
+          <label for="fWhyReason">Why Should I Do That?</label>
+          <textarea id="fWhyReason" placeholder="Why does this routine matter? What benefit, health, skill, or outcome does it create?"></textarea>
+        </div>
       </div>
 
       <div class="field">
@@ -1013,6 +1085,18 @@
       desc: "Dedicated personal space for problems and needs you face yourself.",
       bodyLabel: "What do I need or want to fix for myself?",
       placeholder: "Describe your own problem/need, constraints, and what solved looks like..."
+    },
+    ideal_life: {
+      title: "5. Ideal Life",
+      desc: "Record how the ideal life of a person could be — daily rhythm, health, work, mindset, and freedom.",
+      bodyLabel: "How could an ideal life look?",
+      placeholder: "Describe the ideal day, habits, environment, relationships, work, or principles..."
+    },
+    my_routine: {
+      title: "6. My Routine",
+      desc: "Record your daily routine, the time you spend on it, and why you should do it.",
+      bodyLabel: "Routine Notes / How You Do It (optional)",
+      placeholder: "Optional checklist context, triggers, or reminders for this routine..."
     }
   };
 
@@ -1274,7 +1358,7 @@
 
   function updateTabCounts() {
     const active = getActiveEntries();
-    ["problem", "put_together", "efficient_solve", "my_needs"].forEach((t) => {
+    ["problem", "put_together", "efficient_solve", "my_needs", "ideal_life", "my_routine"].forEach((t) => {
       const cnt = active.filter((e) => e.tab === t).length;
       const el = document.getElementById("cnt-" + t);
       if (el) el.textContent = String(cnt);
@@ -1283,14 +1367,20 @@
     const wCnt = active.filter((e) => e.tab === "put_together").length;
     const sCnt = active.filter((e) => e.tab === "efficient_solve").length;
     const mCnt = active.filter((e) => e.tab === "my_needs").length;
+    const iCnt = active.filter((e) => e.tab === "ideal_life").length;
+    const rCnt = active.filter((e) => e.tab === "my_routine").length;
     const hp = document.getElementById("home-cnt-problem");
     const hw = document.getElementById("home-cnt-put_together");
     const hs = document.getElementById("home-cnt-efficient_solve");
     const hm = document.getElementById("homeMyNeedsBtn");
+    const hi = document.getElementById("homeIdealLifeBtn");
+    const hr = document.getElementById("homeMyRoutineBtn");
     if (hp) hp.textContent = pCnt + (pCnt === 1 ? " problem logged →" : " problems logged →");
     if (hw) hw.textContent = wCnt + (wCnt === 1 ? " research note →" : " research notes →");
     if (hs) hs.textContent = sCnt + (sCnt === 1 ? " action plan →" : " action plans →");
     if (hm) hm.textContent = "My Problems / Needs (" + mCnt + ")";
+    if (hi) hi.textContent = "Ideal Life (" + iCnt + ")";
+    if (hr) hr.textContent = "My Routine (" + rCnt + ")";
   }
 
   function getProblemTitle(pid) {
@@ -1373,6 +1463,8 @@
         return (
           (e.title || "").toLowerCase().includes(q) ||
           (e.body || "").toLowerCase().includes(q) ||
+          (e.time_spent || "").toLowerCase().includes(q) ||
+          (e.why_reason || "").toLowerCase().includes(q) ||
           (e.tags || "").toLowerCase().includes(q) ||
           stepTxt.includes(q)
         );
@@ -1398,6 +1490,12 @@
       const linkHtml = linkedTitle
         ? '<button type="button" class="link-chip" data-filter-id="' + escapeHtml(e.linked_problem_id) + '">Problem: ' + escapeHtml(linkedTitle) + "</button>"
         : "";
+      const timeHtml = e.time_spent
+        ? '<span class="routine-time-chip">Time: ' + escapeHtml(e.time_spent) + "</span>"
+        : "";
+      const whyHtml = e.why_reason
+        ? '<div class="why-box"><span class="why-box-lbl">Why Should I Do This?</span>' + escapeHtml(e.why_reason) + "</div>"
+        : "";
       const isProblemTab = e.tab === "problem" || e.tab === "my_needs";
       const quickFollowHtml = isProblemTab
         ? '<button type="button" class="mini-btn" data-add-tab="put_together" data-prob-id="' + escapeHtml(e.id) + '">+ Research</button>' +
@@ -1413,9 +1511,11 @@
           "</div>" +
           '<div class="card-meta">' +
             "<span>" + escapeHtml(e.entry_date) + "</span>" +
+            timeHtml +
             linkHtml +
             tagsHtml +
           "</div>" +
+          whyHtml +
           (e.body ? '<div class="card-body">' + escapeHtml(e.body) + "</div>" : "") +
           renderCardSteps(e) +
           '<div class="card-actions">' +
@@ -1468,15 +1568,28 @@
     document.getElementById("fBodyLabel").textContent = meta.bodyLabel;
     document.getElementById("fBody").placeholder = meta.placeholder;
 
+    const isRoutine = tab === "my_routine";
+    document.getElementById("fTitleLabel").textContent = isRoutine ? "Daily Routine" : "Title";
+    document.getElementById("fTitle").placeholder = isRoutine
+      ? "e.g. Morning walk & sunlight, Deep work, Reading..."
+      : "Clear summary of this entry...";
+
+    const routineFields = document.getElementById("routineFields");
+    if (isRoutine) {
+      routineFields.classList.remove("hidden");
+    } else {
+      routineFields.classList.add("hidden");
+    }
+
     const linkedField = document.getElementById("linkedProblemField");
-    if (tab === "problem" || tab === "my_needs") {
+    if (tab === "problem" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine") {
       linkedField.classList.add("hidden");
     } else {
       linkedField.classList.remove("hidden");
     }
 
     const stepsField = document.getElementById("stepsEditorField");
-    if (tab === "efficient_solve" || tab === "my_needs" || draftSteps.length > 0) {
+    if (tab === "efficient_solve" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine" || draftSteps.length > 0) {
       stepsField.classList.remove("hidden");
     } else {
       stepsField.classList.add("hidden");
@@ -1491,6 +1604,8 @@
     document.getElementById("fTab").value = existing ? existing.tab : (o.tab || currentTab);
     document.getElementById("fDate").value = existing ? existing.entry_date : todayIso();
     document.getElementById("fTitle").value = existing ? existing.title : "";
+    document.getElementById("fTimeSpent").value = existing ? (existing.time_spent || "") : "";
+    document.getElementById("fWhyReason").value = existing ? (existing.why_reason || "") : "";
     document.getElementById("fBody").value = existing ? existing.body : "";
     document.getElementById("fStatus").value = existing ? existing.status : "Open";
     document.getElementById("fTags").value = existing ? existing.tags : "";
@@ -1519,14 +1634,16 @@
 
     const ts = nowIso();
     const existing = entries.find((e) => e.id === id);
-    const isProb = tab === "problem" || tab === "my_needs";
+    const isStandalone = tab === "problem" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine";
     const item = {
       id: id,
       tab: tab,
       title: title,
       body: document.getElementById("fBody").value.trim(),
-      linked_problem_id: isProb ? "" : document.getElementById("fLinkedProblem").value,
+      linked_problem_id: isStandalone ? "" : document.getElementById("fLinkedProblem").value,
       steps: normalizeSteps(draftSteps),
+      time_spent: tab === "my_routine" ? document.getElementById("fTimeSpent").value.trim() : "",
+      why_reason: tab === "my_routine" ? document.getElementById("fWhyReason").value.trim() : "",
       tags: document.getElementById("fTags").value.trim(),
       status: document.getElementById("fStatus").value,
       entry_date: document.getElementById("fDate").value || todayIso(),
@@ -1580,7 +1697,9 @@
       ["problem", "Tab 1 - Problems Around Me"],
       ["put_together", "Tab 2 - Best Solved Around the World"],
       ["efficient_solve", "Tab 3 - Steps I Should Do"],
-      ["my_needs", "Tab 4 - My Problems / Needs"]
+      ["my_needs", "Tab 4 - My Problems / Needs"],
+      ["ideal_life", "Tab 5 - Ideal Life (How Life Could Be)"],
+      ["my_routine", "Tab 6 - My Routine (Daily Routine, Time & Why)"]
     ];
     const lines = ["# Solve Journal", "", "Exported: " + nowIso(), ""];
     sections.forEach(([key, heading]) => {
@@ -1591,6 +1710,8 @@
         const lnk = it.linked_problem_id && probMap[it.linked_problem_id] ? " (Problem: " + probMap[it.linked_problem_id] + ")" : "";
         lines.push("### [" + it.entry_date + "] " + it.title + " - `" + it.status + "`" + lnk);
         if (it.tags) lines.push("Tags: `" + it.tags + "`");
+        if (it.time_spent) lines.push("Time Spent: `" + it.time_spent + "`");
+        if (it.why_reason) lines.push("", "**Why should I do this:** " + it.why_reason);
         if (it.body) lines.push("", it.body);
         const sts = normalizeSteps(it.steps);
         if (sts.length) {
