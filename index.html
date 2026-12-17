@@ -33,6 +33,8 @@
     --tab-ideal-soft: rgba(200, 168, 233, 0.15);
     --tab-routine: #7cc6b8;
     --tab-routine-soft: rgba(124, 198, 184, 0.15);
+    --tab-sw: #e5a97c;
+    --tab-sw-soft: rgba(229, 169, 124, 0.15);
     --accent: #d8cbb8;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -50,11 +52,11 @@
     line-height: 1.5;
     min-height: 100vh;
     padding-top: var(--safe-top);
-    padding-bottom: calc(108px + var(--safe-bottom));
+    padding-bottom: calc(152px + var(--safe-bottom));
   }
 
   @media (min-width: 640px) {
-    body { padding-bottom: calc(76px + var(--safe-bottom)); }
+    body { padding-bottom: calc(82px + var(--safe-bottom)); }
   }
 
   /* Header */
@@ -320,6 +322,7 @@
   body[data-tab="my_needs"] .btn-primary { background: var(--tab-my); color: #101920; }
   body[data-tab="ideal_life"] .btn-primary { background: var(--tab-ideal); color: #1b1324; }
   body[data-tab="my_routine"] .btn-primary { background: var(--tab-routine); color: #0f1d1b; }
+  body[data-tab="strengths_weaknesses"] .btn-primary { background: var(--tab-sw); color: #22160c; }
   body[data-view="home"] .btn-primary { background: var(--text); color: #242321; }
 
   /* Controls */
@@ -397,6 +400,7 @@
   .card[data-tab="my_needs"] { border-left-color: var(--tab-my); }
   .card[data-tab="ideal_life"] { border-left-color: var(--tab-ideal); }
   .card[data-tab="my_routine"] { border-left-color: var(--tab-routine); }
+  .card[data-tab="strengths_weaknesses"] { border-left-color: var(--tab-sw); }
 
   .card-top {
     display: flex;
@@ -487,6 +491,38 @@
     color: var(--tab-routine);
     margin-bottom: 3px;
   }
+
+  .sw-box {
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .sw-box.strength {
+    background: rgba(142, 196, 158, 0.09);
+    border: 1px solid rgba(142, 196, 158, 0.28);
+  }
+
+  .sw-box.weakness {
+    background: rgba(226, 139, 121, 0.09);
+    border: 1px solid rgba(226, 139, 121, 0.28);
+  }
+
+  .sw-box-lbl {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .sw-box.strength .sw-box-lbl { color: var(--tab-solve); }
+  .sw-box.weakness .sw-box-lbl { color: var(--tab-problem); }
 
   /* Interactive Steps Checklist on Cards */
   .steps-box {
@@ -602,8 +638,19 @@
 
   @media (min-width: 640px) {
     .bottom-nav-inner {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
     }
+    .bottom-nav-inner .tab-btn {
+      flex: 0 1 auto;
+      padding: 8px 12px;
+    }
+  }
+
+  .tab-btn.tab-span-full {
+    grid-column: 1 / -1;
   }
 
   .tab-btn {
@@ -637,6 +684,7 @@
   .tab-btn[data-tab="my_needs"] .tab-dot { background: var(--tab-my); }
   .tab-btn[data-tab="ideal_life"] .tab-dot { background: var(--tab-ideal); }
   .tab-btn[data-tab="my_routine"] .tab-dot { background: var(--tab-routine); }
+  .tab-btn[data-tab="strengths_weaknesses"] .tab-dot { background: var(--tab-sw); }
 
   .tab-btn .tab-lbl {
     font-size: 12px;
@@ -660,6 +708,7 @@
   .tab-btn[data-tab="my_needs"].active { background: var(--tab-my-soft); border-color: rgba(148, 184, 208, 0.45); color: #b6d3e6; }
   .tab-btn[data-tab="ideal_life"].active { background: var(--tab-ideal-soft); border-color: rgba(200, 168, 233, 0.45); color: #dcc4f5; }
   .tab-btn[data-tab="my_routine"].active { background: var(--tab-routine-soft); border-color: rgba(124, 198, 184, 0.45); color: #9ee2d5; }
+  .tab-btn[data-tab="strengths_weaknesses"].active { background: var(--tab-sw-soft); border-color: rgba(229, 169, 124, 0.45); color: #f2c6a3; }
 
   /* Modal Sheet */
   .modal-backdrop {
@@ -875,6 +924,7 @@
     <button type="button" class="ghost-pill" data-jump-tab="my_needs" id="homeMyNeedsBtn">My Problems / Needs (0)</button>
     <button type="button" class="ghost-pill" data-jump-tab="ideal_life" id="homeIdealLifeBtn">Ideal Life (0)</button>
     <button type="button" class="ghost-pill" data-jump-tab="my_routine" id="homeMyRoutineBtn">My Routine (0)</button>
+    <button type="button" class="ghost-pill" data-jump-tab="strengths_weaknesses" id="homeSwBtn">Strengths &amp; Weaknesses (0)</button>
     <button type="button" class="ghost-pill" id="homeQuickLogBtn">+ Quick Log Entry</button>
   </div>
 </section>
@@ -939,6 +989,11 @@
       <span class="tab-lbl">My Routine</span>
       <span class="tab-cnt" id="cnt-my_routine">0</span>
     </button>
+    <button type="button" class="tab-btn tab-span-full" data-tab="strengths_weaknesses">
+      <span class="tab-dot" aria-hidden="true"></span>
+      <span class="tab-lbl">My Strengths &amp; Weaknesses</span>
+      <span class="tab-cnt" id="cnt-strengths_weaknesses">0</span>
+    </button>
   </div>
 </nav>
 
@@ -961,6 +1016,7 @@
             <option value="my_needs">4. My Problems / Needs</option>
             <option value="ideal_life">5. Ideal Life (How Life Could Be)</option>
             <option value="my_routine">6. My Routine (Routine, Time &amp; Why)</option>
+            <option value="strengths_weaknesses">7. My Strengths &amp; Weaknesses</option>
           </select>
         </div>
         <div class="field">
@@ -989,6 +1045,17 @@
         <div class="field">
           <label for="fWhyReason">Why Should I Do That?</label>
           <textarea id="fWhyReason" placeholder="Why does this routine matter? What benefit, health, skill, or outcome does it create?"></textarea>
+        </div>
+      </div>
+
+      <div class="hidden" id="swFields">
+        <div class="field">
+          <label for="fStrengths">My Strengths</label>
+          <textarea id="fStrengths" placeholder="What am I strong at, consistent with, or naturally good at?"></textarea>
+        </div>
+        <div class="field">
+          <label for="fWeaknesses">My Weaknesses</label>
+          <textarea id="fWeaknesses" placeholder="Where do I slip, procrastinate, or need improvement?"></textarea>
         </div>
       </div>
 
@@ -1114,6 +1181,12 @@
       desc: "Record your daily routine, the time you spend on it, and why you should do it.",
       bodyLabel: "Routine Notes / How You Do It (optional)",
       placeholder: "Optional checklist context, triggers, or reminders for this routine..."
+    },
+    strengths_weaknesses: {
+      title: "7. My Strengths & Weaknesses",
+      desc: "Record your personal strengths and weaknesses honestly to double down on strengths and fix blind spots.",
+      bodyLabel: "Reflection / Action Notes (optional)",
+      placeholder: "Patterns you noticed, how to leverage strengths, or guardrails for weaknesses..."
     }
   };
 
@@ -1375,7 +1448,7 @@
 
   function updateTabCounts() {
     const active = getActiveEntries();
-    ["problem", "put_together", "efficient_solve", "my_needs", "ideal_life", "my_routine"].forEach((t) => {
+    ["problem", "put_together", "efficient_solve", "my_needs", "ideal_life", "my_routine", "strengths_weaknesses"].forEach((t) => {
       const cnt = active.filter((e) => e.tab === t).length;
       const el = document.getElementById("cnt-" + t);
       if (el) el.textContent = String(cnt);
@@ -1386,18 +1459,21 @@
     const mCnt = active.filter((e) => e.tab === "my_needs").length;
     const iCnt = active.filter((e) => e.tab === "ideal_life").length;
     const rCnt = active.filter((e) => e.tab === "my_routine").length;
+    const swCnt = active.filter((e) => e.tab === "strengths_weaknesses").length;
     const hp = document.getElementById("home-cnt-problem");
     const hw = document.getElementById("home-cnt-put_together");
     const hs = document.getElementById("home-cnt-efficient_solve");
     const hm = document.getElementById("homeMyNeedsBtn");
     const hi = document.getElementById("homeIdealLifeBtn");
     const hr = document.getElementById("homeMyRoutineBtn");
+    const hsw = document.getElementById("homeSwBtn");
     if (hp) hp.textContent = pCnt + (pCnt === 1 ? " problem logged →" : " problems logged →");
     if (hw) hw.textContent = wCnt + (wCnt === 1 ? " research note →" : " research notes →");
     if (hs) hs.textContent = sCnt + (sCnt === 1 ? " action plan →" : " action plans →");
     if (hm) hm.textContent = "My Problems / Needs (" + mCnt + ")";
     if (hi) hi.textContent = "Ideal Life (" + iCnt + ")";
     if (hr) hr.textContent = "My Routine (" + rCnt + ")";
+    if (hsw) hsw.textContent = "Strengths & Weaknesses (" + swCnt + ")";
   }
 
   function getProblemTitle(pid) {
@@ -1482,6 +1558,8 @@
           (e.body || "").toLowerCase().includes(q) ||
           (e.time_spent || "").toLowerCase().includes(q) ||
           (e.why_reason || "").toLowerCase().includes(q) ||
+          (e.strengths || "").toLowerCase().includes(q) ||
+          (e.weaknesses || "").toLowerCase().includes(q) ||
           (e.tags || "").toLowerCase().includes(q) ||
           stepTxt.includes(q)
         );
@@ -1513,6 +1591,12 @@
       const whyHtml = e.why_reason
         ? '<div class="why-box"><span class="why-box-lbl">Why Should I Do This?</span>' + escapeHtml(e.why_reason) + "</div>"
         : "";
+      const strengthsHtml = e.strengths
+        ? '<div class="sw-box strength"><span class="sw-box-lbl">My Strengths</span>' + escapeHtml(e.strengths) + "</div>"
+        : "";
+      const weaknessesHtml = e.weaknesses
+        ? '<div class="sw-box weakness"><span class="sw-box-lbl">My Weaknesses</span>' + escapeHtml(e.weaknesses) + "</div>"
+        : "";
       const isProblemTab = e.tab === "problem" || e.tab === "my_needs";
       const quickFollowHtml = isProblemTab
         ? '<button type="button" class="mini-btn" data-add-tab="put_together" data-prob-id="' + escapeHtml(e.id) + '">+ Research</button>' +
@@ -1533,6 +1617,8 @@
             tagsHtml +
           "</div>" +
           whyHtml +
+          strengthsHtml +
+          weaknessesHtml +
           (e.body ? '<div class="card-body">' + escapeHtml(e.body) + "</div>" : "") +
           renderCardSteps(e) +
           '<div class="card-actions">' +
@@ -1586,10 +1672,13 @@
     document.getElementById("fBody").placeholder = meta.placeholder;
 
     const isRoutine = tab === "my_routine";
-    document.getElementById("fTitleLabel").textContent = isRoutine ? "Daily Routine" : "Title";
+    const isSw = tab === "strengths_weaknesses";
+    document.getElementById("fTitleLabel").textContent = isRoutine
+      ? "Daily Routine"
+      : (isSw ? "Area / Focus" : "Title");
     document.getElementById("fTitle").placeholder = isRoutine
       ? "e.g. Morning walk & sunlight, Deep work, Reading..."
-      : "Clear summary of this entry...";
+      : (isSw ? "e.g. Trading Discipline, Communication, Fitness..." : "Clear summary of this entry...");
 
     const routineFields = document.getElementById("routineFields");
     if (isRoutine) {
@@ -1598,15 +1687,22 @@
       routineFields.classList.add("hidden");
     }
 
+    const swFields = document.getElementById("swFields");
+    if (isSw) {
+      swFields.classList.remove("hidden");
+    } else {
+      swFields.classList.add("hidden");
+    }
+
     const linkedField = document.getElementById("linkedProblemField");
-    if (tab === "problem" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine") {
+    if (tab === "problem" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine" || tab === "strengths_weaknesses") {
       linkedField.classList.add("hidden");
     } else {
       linkedField.classList.remove("hidden");
     }
 
     const stepsField = document.getElementById("stepsEditorField");
-    if (tab === "efficient_solve" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine" || draftSteps.length > 0) {
+    if (tab === "efficient_solve" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine" || tab === "strengths_weaknesses" || draftSteps.length > 0) {
       stepsField.classList.remove("hidden");
     } else {
       stepsField.classList.add("hidden");
@@ -1623,6 +1719,8 @@
     document.getElementById("fTitle").value = existing ? existing.title : "";
     document.getElementById("fTimeSpent").value = existing ? (existing.time_spent || "") : "";
     document.getElementById("fWhyReason").value = existing ? (existing.why_reason || "") : "";
+    document.getElementById("fStrengths").value = existing ? (existing.strengths || "") : "";
+    document.getElementById("fWeaknesses").value = existing ? (existing.weaknesses || "") : "";
     document.getElementById("fBody").value = existing ? existing.body : "";
     document.getElementById("fStatus").value = existing ? existing.status : "Open";
     document.getElementById("fTags").value = existing ? existing.tags : "";
@@ -1651,7 +1749,7 @@
 
     const ts = nowIso();
     const existing = entries.find((e) => e.id === id);
-    const isStandalone = tab === "problem" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine";
+    const isStandalone = tab === "problem" || tab === "my_needs" || tab === "ideal_life" || tab === "my_routine" || tab === "strengths_weaknesses";
     const item = {
       id: id,
       tab: tab,
@@ -1661,6 +1759,8 @@
       steps: normalizeSteps(draftSteps),
       time_spent: tab === "my_routine" ? document.getElementById("fTimeSpent").value.trim() : "",
       why_reason: tab === "my_routine" ? document.getElementById("fWhyReason").value.trim() : "",
+      strengths: tab === "strengths_weaknesses" ? document.getElementById("fStrengths").value.trim() : "",
+      weaknesses: tab === "strengths_weaknesses" ? document.getElementById("fWeaknesses").value.trim() : "",
       tags: document.getElementById("fTags").value.trim(),
       status: document.getElementById("fStatus").value,
       entry_date: document.getElementById("fDate").value || todayIso(),
@@ -1716,7 +1816,8 @@
       ["efficient_solve", "Tab 3 - Steps I Should Do"],
       ["my_needs", "Tab 4 - My Problems / Needs"],
       ["ideal_life", "Tab 5 - Ideal Life (How Life Could Be)"],
-      ["my_routine", "Tab 6 - My Routine (Daily Routine, Time & Why)"]
+      ["my_routine", "Tab 6 - My Routine (Daily Routine, Time & Why)"],
+      ["strengths_weaknesses", "Tab 7 - My Strengths & Weaknesses"]
     ];
     const lines = ["# Solve Journal", "", "Exported: " + nowIso(), ""];
     sections.forEach(([key, heading]) => {
@@ -1729,6 +1830,8 @@
         if (it.tags) lines.push("Tags: `" + it.tags + "`");
         if (it.time_spent) lines.push("Time Spent: `" + it.time_spent + "`");
         if (it.why_reason) lines.push("", "**Why should I do this:** " + it.why_reason);
+        if (it.strengths) lines.push("", "**Strengths:** " + it.strengths);
+        if (it.weaknesses) lines.push("", "**Weaknesses:** " + it.weaknesses);
         if (it.body) lines.push("", it.body);
         const sts = normalizeSteps(it.steps);
         if (sts.length) {

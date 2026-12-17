@@ -1,4 +1,4 @@
-const CACHE_NAME = "solve-journal-v8";
+const CACHE_NAME = "solve-journal-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
